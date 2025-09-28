@@ -123,40 +123,49 @@ class Ordered_Tree:
             newtree.calculate_last()
         return newtree
         
+
     def print_tree(self):
-        stack = (self.left, (self.right, None))
-        newstack = None
-        lines = [str(self.value), ""]
-        notnone = False
-        while stack != None:
-            if stack[0] != None:
-                lines[-1] += str(stack[0].value) + " "
-                notnone = True
-                newstack = (stack[0].right, (stack[0].left, newstack))
-            else:
-                lines[-1] += "  "
-            stack = stack[1]
-            if stack == None:
-                if notnone == False:
-                    del lines[-1]
-                if newstack != None:
-                    lines.append("")
-                    notnone = False
-                while newstack != None:
-                    stack = (newstack[0], stack)
-                    newstack = newstack[1]
-        lastlength = len(lines[-1])
-        for i,s in enumerate(lines):
-            if i != 0:
-                print((lastlength//4-i-1) * " " + 2**(i-1) * "/ \\ ")
-            print((lastlength//4-i-1) * " " + s)
-            
+        if self is None:
+            return
+
+        from collections import deque
+        q = deque([(self, 0)])  # (node, depth)
+        levels = []
+
+        while q:
+            node, depth = q.popleft()
+            if len(levels) <= depth:
+                levels.append([])
+
+            levels[depth].append(node)
+
+            # Only add children if the node exists
+            if node:
+                q.append((node.left, depth + 1))
+                q.append((node.right, depth + 1))
+
+        height = len(levels)
+        max_width = 2 ** height - 1
+
+        for depth, level in enumerate(levels):
+            gap = max_width // (2 ** (depth + 1))
+            line = ""
+            branch = ""
+            for node in level:
+                val_str = str(node.value) if node else " "
+                line += " " * gap + val_str + " " * gap
+
+                if depth < height - 1:
+                    if node:
+                        branch += " " * (gap - 1) + ("/" if node.left else " ") + " " + ("\\" if node.right else " ") + " " * (gap - 1)
+                    else:
+                        branch += " " * (2 * gap + 1)
+            print(line.rstrip())
+            if depth < height - 1:
+                print(branch.rstrip())
+                
     def to_list(self):
-        tmp = self.copy()
-        tmplist = []
-        while tmp.value != None:
-            tmplist.append(tmp.pop())
-        return tmplist    
+        return list(self)    
         
     def from_list(self, values):
         for value in values:
@@ -223,21 +232,38 @@ class Ordered_Tree:
                 location.value = self.last.left.value
                 self.last.left = None
                 self.calculate_last()
-                self.calculate_children()
+            self.calculate_children()
             self.bubble()
             
         
-    def __getitem__(self, key):
-        tmplist = self.to_list()
-        return tmplist[key]
+    def __getitem__(self, key): #todo rewrite not to use the list
+        if isinstance(key, slice):
+            tmp = self.copy()
+            start, stop, step = key.indices(len(self))
+            print(start, stop, step)
+            result = []
+            for i in range(stop):
+                    result.append(tmp.pop())
+            return result[start-min(start,stop):stop-min(start,stop):step]
+        tmp = self.copy()
+        if key >= len(self):
+            raise IndexError("heap index out of range")
+        elif key < 0:
+            key = len(self) + key
+            if key < 0:
+                raise IndexError("heap index out of range")
+        for i in range(key):
+            tmp.delete()
+        return tmp.value 
         
     def __iter__(self):
-        tmplist = self.to_list()
-        return iter(tmplist)
+        tmp = self.copy()
+        tmplist = []
+        while tmp.value != None:
+            yield tmp.pop()
 
     def __len__(self):
         if self.value == None:
-            return 0
             return 0
         else:
             return self.children + 1
@@ -252,6 +278,15 @@ class Ordered_Tree:
         elif "def" in function:
             function = " =" + function.strip().strip(':)').split("def")[1].split("(")[0]
         return "Ordered_Tree(" + repr(tmpdict) + ", comparison" + function + ")"
+        
+    def __str__(self):
+        import io
+        from contextlib import redirect_stdout
+
+        f = io.StringIO()
+        with redirect_stdout(f):
+            self.print_tree()
+        return f.getvalue()
             
     def __init__(self, value = None, parent=None, comparison=None):
         if comparison:
