@@ -1,3 +1,4 @@
+import inspect
 class Ordered_Tree:
     children = 0
        
@@ -243,7 +244,14 @@ class Ordered_Tree:
             
     def __repr__(self):
         tmpdict = self.to_dict()
-        return "Ordered_Tree(" + repr(tmpdict) + ")"
+        function = inspect.getsourcelines(self.compare)[0][0]
+        if "a, b : a < b" in function:
+            return "Ordered_Tree(" + repr(tmpdict) + ")"
+        elif "lambda" in function:
+            function = function.strip().strip(')').split("comparison")[1]
+        elif "def" in function:
+            function = " =" + function.strip().strip(':)').split("def")[1].split("(")[0]
+        return "Ordered_Tree(" + repr(tmpdict) + ", comparison" + function + ")"
             
     def __init__(self, value = None, parent=None, comparison=None):
         if comparison:
