@@ -162,7 +162,18 @@ class Ordered_Tree:
             self.insert(value)
             
     def to_dict(self):
-        pass
+        if self.value == None:
+            return None
+        tmpdict = {'value': self.value}
+        if self.left:
+            tmpdict['left']=self.left.to_dict()
+        else:
+            tmpdict['left']=None
+        if self.right:
+            tmpdict['right']=self.right.to_dict()
+        else:
+            tmpdict['right']=None
+        return tmpdict
             
     def from_dict(self, values):
         if values == None:
@@ -226,8 +237,13 @@ class Ordered_Tree:
     def __len__(self):
         if self.value == None:
             return 0
+            return 0
         else:
             return self.children + 1
+            
+    def __repr__(self):
+        tmpdict = self.to_dict()
+        return "Ordered_Tree(" + repr(tmpdict) + ")"
             
     def __init__(self, value = None, parent=None, comparison=None):
         if comparison:
