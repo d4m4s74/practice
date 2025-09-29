@@ -124,45 +124,30 @@ class Ordered_Tree:
         return newtree
         
 
-    def print_tree(self):
-        if self is None:
+    def gen_tree(self, depth = 0, last = False, shape=""):
+        tree = ""
+        if self.value == None:
             return
+        if depth > 1: tree += shape
+        if last:
+            tree += "└──" * min(1,depth) + str(self.value) + "\n"
+        else:
+            tree += ( "├──" * min(1,depth) + str(self.value)) + "\n"
+        if last and depth > 0:
+            shape += "   "
+        elif depth > 0:
+            shape += "|  "
+        if self.left and self.right:
+            tree += self.left.gen_tree(depth+1, False, shape)
+        elif self.left:
+            tree += self.left.gen_tree(depth+1, True, shape)
+        if self.right:
+            tree += self.right.gen_tree(depth+1, True, shape)
+        return tree
 
-        from collections import deque
-        q = deque([(self, 0)])  # (node, depth)
-        levels = []
+    def print_tree(self):
+        print(self.gen_tree())
 
-        while q:
-            node, depth = q.popleft()
-            if len(levels) <= depth:
-                levels.append([])
-
-            levels[depth].append(node)
-
-            # Only add children if the node exists
-            if node:
-                q.append((node.left, depth + 1))
-                q.append((node.right, depth + 1))
-
-        height = len(levels)
-        max_width = 2 ** height - 1
-
-        for depth, level in enumerate(levels):
-            gap = max_width // (2 ** (depth + 1))
-            line = ""
-            branch = ""
-            for node in level:
-                val_str = str(node.value) if node else " "
-                line += " " * gap + val_str + " " * gap
-
-                if depth < height - 1:
-                    if node:
-                        branch += " " * (gap - 1) + ("/" if node.left else " ") + " " + ("\\" if node.right else " ") + " " * (gap - 1)
-                    else:
-                        branch += " " * (2 * gap + 1)
-            print(line.rstrip())
-            if depth < height - 1:
-                print(branch.rstrip())
                 
     def to_list(self):
         return list(self)    
@@ -279,14 +264,8 @@ class Ordered_Tree:
             function = " =" + function.strip().strip(':)').split("def")[1].split("(")[0]
         return "Ordered_Tree(" + repr(tmpdict) + ", comparison" + function + ")"
         
-    def __str__(self):
-        import io
-        from contextlib import redirect_stdout
-
-        f = io.StringIO()
-        with redirect_stdout(f):
-            self.print_tree()
-        return f.getvalue()
+    def __str__(self): #chatGPT
+        return self.gen_tree()
             
     def __init__(self, value = None, parent=None, comparison=None):
         if comparison:
@@ -308,6 +287,24 @@ class Ordered_Tree:
             self.last=self
 
 
-
-exampledict = {'value': 1, 'left': {'value': 2, 'left': {'value': 5, 'left': {'value': 34, 'left': None, 'right': None}, 'right': {'value': 40, 'left': None, 'right': None}}, 'right': {'value': 13, 'left': {'value': 84, 'left': None, 'right': None}, 'right': None}}, 'right': {'value': 2, 'left': {'value': 13, 'left': None, 'right': None}, 'right': {'value': 20, 'left': None, 'right': None}}}
-
+if __name__ == "__main__":
+    exampledict = {'value': 1, 'left': 
+        {'value': 2, 'left': 
+            {'value': 5, 'left': 
+                {'value': 34, 'left': None, 'right': None}, 'right': 
+                {'value': 40, 'left': None, 'right': None}}, 'right': 
+            {'value': 13, 'left': 
+                {'value': 84, 'left': None, 'right': None}, 'right': None}}, 'right': 
+        {'value': 2, 'left': 
+            {'value': 13, 'left': None, 'right': None}, 'right': 
+            {'value': 20, 'left': None, 'right': None}
+        }
+    }
+    random_numbers = [
+        4, 981, 32, 706, 7, 843, 59, 600, 1, 275,
+        908, 16, 340, 89, 2, 777, 68, 995, 503, 12,
+        799, 123, 41, 630, 90, 307, 8, 958, 24, 399,
+        65, 833, 271, 70, 3, 996, 150, 38, 871, 6
+    ]
+    tree = Ordered_Tree(random_numbers)
+    print(tree)
